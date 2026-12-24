@@ -89,6 +89,9 @@ curl -sS http://127.0.0.1:8787/api/health
 
 ### Docker Desktop on Windows and macOS
 
+On Windows, the QUANTIXA app sets up everything in this section for you: see the
+[user manual](docs/USER_MANUAL.md#on-a-windows-pc).
+
 Docker Desktop serves host bind mounts in a way that defeats the agent isolation self-test, so the
 `artex` container can restart in a loop with `self-test failed`. Layer the named-volume file:
 

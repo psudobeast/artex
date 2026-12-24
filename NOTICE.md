@@ -12,6 +12,10 @@ The complete source code of this version is at <https://github.com/psudobeast/ar
   renamed from ARTEX to QUANTIXA. The built-in login account is renamed the same way.
 - 2026-12-24: added the QUANTIXA Android app (`mobile/android`) and the user manual
   (`docs/USER_MANUAL.md`).
+- 2026-12-24: added the QUANTIXA app for Windows (`desktop/windows`). The setup page takes the setup
+  token from the address the app opens.
+- 2026-12-24: `docker-compose.desktop.yml` keeps the files of sandboxed commands in the same volume as
+  the server, so both see them.
 
 ## Names that keep `artex`
 

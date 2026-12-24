@@ -16,7 +16,7 @@ import { initialSetupPageState, setupPageReducer } from "./_state/setup-page.red
 export default function SetupPage() {
   const router = useRouter();
   const [state, dispatch] = useReducer(setupPageReducer, initialSetupPageState);
-  const { password, confirm, setupToken } = state.form;
+  const { password, confirm, setupToken, tokenGiven } = state.form;
   // when the initialization state cannot be fetched, do not default to "not initialized" — that would show the setup form to an
   // instance that already has a password, and following it would overwrite the original. Close the entrance instead.
   const { checking, unavailable, submitting: loading, error } = state.status;
@@ -35,6 +35,14 @@ export default function SetupPage() {
       })
       .finally(() => dispatch({ type: "statusChecked" }));
   }, [router]);
+
+  // The Windows app opens /setup/#token=…. Browsers never send the part after "#" to a server.
+  useEffect(() => {
+    const token = new URLSearchParams(window.location.hash.slice(1)).get("token");
+    if (!token) return;
+    dispatch({ type: "formFieldChanged", patch: { setupToken: token, tokenGiven: true } });
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -83,15 +91,17 @@ export default function SetupPage() {
             <h2 className="text-2xl font-medium tracking-tight">
               {unavailable ? t("Cannot confirm initialization state") : t("Set initial password")}
             </h2>
-            <p className="mx-auto max-w-xl text-muted-foreground">
-              {unavailable
-                ? t(
-                    "The backend or database is temporarily unavailable. To avoid overwriting a password already set on this instance, setup is temporarily closed — restore the service and try again.",
-                  )
-                : t(
-                    "First time using QUANTIXA? Enter the setup token from the server log, then set a login password for the account (at least 12 characters)",
-                  )}
-            </p>
+            {(unavailable || !tokenGiven) && (
+              <p className="mx-auto max-w-xl text-muted-foreground">
+                {unavailable
+                  ? t(
+                      "The backend or database is temporarily unavailable. To avoid overwriting a password already set on this instance, setup is temporarily closed — restore the service and try again.",
+                    )
+                  : t(
+                      "First time using QUANTIXA? Enter the setup token from the server log, then set a login password for the account (at least 12 characters)",
+                    )}
+              </p>
+            )}
           </div>
           {unavailable ? (
             <div className="flex flex-col gap-4">
@@ -102,17 +112,19 @@ export default function SetupPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="setup-token">{t("Setup token")}</Label>
-                <Input
-                  id="setup-token"
-                  value={setupToken}
-                  onChange={(e) => dispatch({ type: "formFieldChanged", patch: { setupToken: e.target.value } })}
-                  placeholder={t("Printed in the server log at startup")}
-                  autoFocus
-                  autoComplete="off"
-                />
-              </div>
+              {!tokenGiven && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="setup-token">{t("Setup token")}</Label>
+                  <Input
+                    id="setup-token"
+                    value={setupToken}
+                    onChange={(e) => dispatch({ type: "formFieldChanged", patch: { setupToken: e.target.value } })}
+                    placeholder={t("Printed in the server log at startup")}
+                    autoFocus
+                    autoComplete="off"
+                  />
+                </div>
+              )}
               <div className="space-y-1.5">
                 <Label htmlFor="password">{t("New password")}</Label>
                 <Input
@@ -121,6 +133,7 @@ export default function SetupPage() {
                   value={password}
                   onChange={(e) => dispatch({ type: "formFieldChanged", patch: { password: e.target.value } })}
                   placeholder={t("At least 12 characters")}
+                  autoFocus={tokenGiven}
                   autoComplete="new-password"
                 />
               </div>

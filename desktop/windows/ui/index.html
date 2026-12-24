@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>QUANTIXA</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="logo.svg" alt="" width="72" height="72">
+    <h1>QUANTIXA</h1>
+    <p>Autonomous penetration testing console</p>
+  </header>
+
+  <p id="message" role="alert" hidden></p>
+
+  <section id="choose" hidden>
+    <form id="local" class="card">
+      <h2>Run on this PC</h2>
+      <p>Sets up your own QUANTIXA server on this computer with Docker Desktop. The first start downloads several gigabytes and can take up to an hour. It needs about 30&nbsp;GB of free disk space.</p>
+      <button class="primary">Start</button>
+    </form>
+    <form id="connect" class="card">
+      <h2>Connect to a server</h2>
+      <label for="address">Server address</label>
+      <div class="row">
+        <input id="address" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://quantixa.example.com">
+        <button>Connect</button>
+      </div>
+    </form>
+    <p class="demo"><button id="demo" type="button" class="link">Try the offline demo</button><br>The demo uses made-up data and runs no tests.</p>
+  </section>
+
+  <section id="work" class="card" hidden>
+    <h2 id="title"></h2>
+    <ol id="steps"></ol>
+    <p id="hint"></p>
+    <details><summary>Show details</summary><pre id="log" tabindex="0"></pre></details>
+    <div class="row">
+      <button id="docker" type="button" class="primary">Get Docker Desktop</button>
+      <button id="retry" type="button" class="primary">Try again</button>
+      <button id="back" type="button"></button>
+    </div>
+  </section>
+</main>
+
+<dialog id="insecure">
+  <h2>Connection is not encrypted</h2>
+  <p>This address uses http. Anyone on the same network can read your password and findings. Continue only on a network or VPN you trust.</p>
+  <form method="dialog" class="row">
+    <button value="cancel">Cancel</button>
+    <button value="continue">Continue</button>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>

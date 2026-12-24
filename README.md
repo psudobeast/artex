@@ -70,7 +70,8 @@ docker compose logs artex | grep "Setup token"
 > run the two build commands above, then start with
 > `docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d`. Without it the
 > `artex` container crash-loops on the isolation self-test. See
-> [Docker Desktop on Windows and macOS](#docker-desktop-on-windows-and-macos).
+> [Docker Desktop on Windows and macOS](#docker-desktop-on-windows-and-macos). On Windows, the
+> QUANTIXA app does all of this for you: see the [user manual](docs/USER_MANUAL.md#on-a-windows-pc).
 
 > Multi-arch release images (`linux/amd64`, `linux/arm64`) are published to GitHub Container
 > Registry at `ghcr.io/baarai/artex`; `0.7.1` and later pull anonymously. For pulling the
@@ -568,7 +569,16 @@ refresh it with
 `docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp ./skills/. artex:/app/skills`,
 while GHCR-only installs without a checkout can either stop the stack (`down`) and remove the
 `skills` volume so the next start re-seeds built-in skills from the new image, or bind-mount a host
-directory of custom skills. **Native-Linux installs on a Linux filesystem do not need this overlay**
+directory of custom skills.
+
+The sandbox runner gives each worker its task folder from the same `data` volume, which it expects in
+`/var/lib/docker/volumes`, the storage folder of Docker Desktop. If
+`docker info --format '{{.DockerRootDir}}'` prints another folder, set `ARTEX_HOST_WORKSPACE_ROOT`,
+`ARTEX_HOST_AUDIT_ROOT` and `ARTEX_HOST_KEYS_ROOT` in `.env` (the defaults are in
+`docker-compose.desktop.yml`). Until 2026-12-24 this overlay left `./data/tasks` on the host for the
+workers: files that sandboxed commands wrote then are still there and are not moved.
+
+**Native-Linux installs on a Linux filesystem do not need this overlay**
 — there host bind mounts enforce POSIX ownership and modes, so the default `docker-compose.yml`
 already passes the self-test and keeps `./data`, `./keys` and `./skills` on the host. (Note: Docker
 Engine inside WSL2 with the repository under `/mnt/c` hits the same `0777` bind-mount limitation as

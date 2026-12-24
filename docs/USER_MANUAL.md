@@ -3,14 +3,15 @@
 QUANTIXA runs AI agents that carry out penetration tests. You describe a target and a goal, approve
 the risky steps, and get findings with evidence and a report.
 
-It has two parts:
+It has three parts:
 
 | Part | What it is | Where it runs |
 | --- | --- | --- |
-| **Server** | Runs the agents and tools, stores all data, serves the web console | A computer or cloud machine with Docker |
-| **Android app** | Opens the server's console on your phone, plus an offline demo | Your phone |
+| **Server** | Runs the agents and tools, stores all data, serves the web console | Your Windows PC, another computer or a cloud machine |
+| **Windows app** | Sets up a server on your PC and opens its console, or opens a server that runs elsewhere | Your PC |
+| **Android app** | Opens the server's console on your phone | Your phone |
 
-The app does not run tests by itself. Without a server, only its offline demo works.
+You need one server. Without a server, only the offline demo in the apps works.
 
 > **Test only what you are allowed to test.** Get written permission from the system's owner before
 > you start, and stay inside the agreed scope. You are responsible for how you use QUANTIXA.
@@ -30,11 +31,56 @@ The app does not run tests by itself. Without a server, only its offline demo wo
 
 ## 1. Install the server
 
+Choose one way:
+
+- [On a Windows PC](#on-a-windows-pc), with the Windows app. You need no commands.
+- [On Linux, macOS or a cloud machine](#on-linux-macos-or-a-cloud-machine), with a script.
+
+If your company already has a server, you only need its address: see
+[Connect to your server](#connect-to-your-server).
+
+### On a Windows PC
+
 You need:
 
-- a computer or cloud machine with [Docker](https://docs.docker.com/get-docker/), including
-  Compose v2 and buildx (Docker Desktop has both)
-- an API key for an AI model, for example from Anthropic or OpenAI
+- 64-bit Windows 10 version 22H2, or Windows 11 version 23H2 or later
+- 8 GB of memory (16 GB is better) and about 30 GB of free disk space
+- [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/), which runs the
+  server. It is free for personal use, and for businesses with fewer than 250 employees and less
+  than $10 million in yearly revenue. Others
+  [need a paid plan](https://docs.docker.com/subscription/desktop-license/).
+
+Steps:
+
+1. Install Docker Desktop with its default settings. Restart the PC if it asks you to. Then open
+   Docker Desktop once and accept its terms. You can skip its sign-in.
+2. Copy `QUANTIXA.exe` to a folder where it can stay, such as **Documents**, and open it.
+3. If you see **Windows protected your PC**, select **More info**, then **Run anyway**. Windows
+   shows this for apps from publishers it does not know.
+4. Under **Run on this PC**, select **Start**.
+
+<img src="../screenshots/windows-start.png" alt="Start page of the Windows app" width="340">
+
+The first start downloads several gigabytes and builds the server, which can take up to an hour. You
+can use the PC in the meantime, but keep the window open. If something goes wrong, the app tells you
+what to do. **Try again** continues where it stopped.
+
+When the server is ready, the app opens the page where you choose your password. Continue with
+[First sign-in](#2-first-sign-in).
+
+From then on, open QUANTIXA to start the server and see the console. When you close the window, the
+app asks whether to stop the server. Choose **Yes** to stop it and every running test. Choose **No**
+to let tests continue in the background. They pause when the PC sleeps or is switched off.
+
+The **QUANTIXA** menu at the top reloads the page, stops the server, or takes you back to the start
+page, where you can also connect to another server or try the offline demo.
+
+### On Linux, macOS or a cloud machine
+
+You need:
+
+- [Docker](https://docs.docker.com/get-docker/), including Compose v2 and buildx (Docker Desktop has
+  both)
 - ports 8787 and 8788 free
 
 Run:
@@ -47,7 +93,6 @@ cd artex
 
 Choose **1) all-Docker**. The script builds QUANTIXA, starts it and prints its address.
 
-- **Windows:** run the script in Git Bash.
 - **macOS with Docker Desktop:** follow
   [Docker Desktop on Windows and macOS](../INSTALL.md#docker-desktop-on-windows-and-macos).
 - **Other ways to install:** see [INSTALL.md](../INSTALL.md).
@@ -59,6 +104,11 @@ You will also see `artex` in commands, file names and settings such as `ARTEX_BI
 technical names are unchanged on purpose.
 
 ## 2. First sign-in
+
+**In the Windows app**, the setup page opens by itself. Choose a password of at least 12 characters
+and select **Set password and sign in**.
+
+**On any other server:**
 
 1. On the server, open <http://localhost:8787>.
 2. The setup page asks for a one-time token. To see it, run:
@@ -79,7 +129,8 @@ layout settings at the top of the page.
 
 ## 3. Connect an AI model
 
-The agents cannot work until a model is connected.
+The agents cannot work until a model is connected. You need an API key from an AI provider, such as
+Anthropic or OpenAI.
 
 1. Open **AI & Tools → LLM** and select **Create**.
 2. Enter a name, then choose the **Format** (your provider) and the **Model**.
@@ -108,24 +159,33 @@ Changes you make in it are not real.
 
 ### Connect to your server
 
-A new server accepts connections only from its own computer. Choose one way to reach it from the
-phone:
+A new server accepts connections only from its own computer. Choose one way to reach it from your
+phone, or from the Windows app on another PC:
 
 **HTTPS address (recommended).** Put a reverse proxy with a certificate in front of the server. The
 [README](../README.md#reverse-proxy-deployment-https--exposing-only-443) has a ready-made nginx
 example. In the app, enter an address such as `https://quantixa.example.com`.
 
-**Private network or VPN.** In the `.env` file on the server, set:
+**Private network or VPN.** Both devices must be in the same network, such as your office Wi-Fi.
 
-```bash
-ARTEX_BIND_ADDR=0.0.0.0
-```
+1. Open the `.env` file of the server in a text editor. In the Windows app, select
+   **QUANTIXA → Open the server's folder** and open `.env` with Notepad.
+2. Add this line at the end and save the file:
 
-Apply it with `docker compose up -d artex`. In the app, enter the server's network address with the
-port, such as `http://192.168.1.20:8787`. The app warns you that the connection is not encrypted.
-Continue only on a network you trust, and never open this port to the internet.
+   ```bash
+   ARTEX_BIND_ADDR=0.0.0.0
+   ```
 
-`localhost` does not work in the app, because on a phone it means the phone itself.
+3. Restart the server. In the Windows app, select **QUANTIXA → Stop the server on this PC**, then
+   **Start**. On any other server, run `docker compose up -d artex`.
+4. Find the server's network address. On Windows, open **Settings → Network & internet**, select
+   the properties of your network and look for **IPv4 address**.
+5. In the app, enter this address with the port, such as `http://192.168.1.20:8787`.
+
+The app warns you that the connection is not encrypted. Continue only on a network you trust, and
+never open this port to the internet.
+
+`localhost` does not work in the Android app, because on a phone it means the phone itself.
 
 ### Use the app
 
@@ -246,6 +306,63 @@ Reports can contain passwords and personal data. Store and send them securely.
 
 ## 9. Look after the server
 
+### In the Windows app
+
+| To | Do this |
+| --- | --- |
+| Start it | Open QUANTIXA, or select **Start** on the start page |
+| Stop it | Select **QUANTIXA → Stop the server on this PC** |
+| Update it | Close QUANTIXA, replace `QUANTIXA.exe` with the newer one and open it. Your data stays. |
+
+The other jobs need a command. Select **QUANTIXA → Open the server's folder**. Right-click an empty
+area of the folder and select **Open in Terminal**. On Windows 10, hold **Shift** while you right-click
+and select **Open PowerShell window here**.
+
+**See its messages:**
+
+```powershell
+docker compose logs artex
+```
+
+**Reset a forgotten password.** While the server runs, enter these commands. Then select
+**QUANTIXA → Start page** and **Start**. The app opens the page where you choose a new password.
+
+```powershell
+docker compose exec postgres psql -U artex -c `
+  "UPDATE users SET password_hash = NULL WHERE is_break_glass"
+docker compose restart artex
+```
+
+**Back it up.** Stop the server first. This command saves everything in the file `quantixa-backup.tgz`
+in the server's folder:
+
+```powershell
+docker run --rm -v quantixa_pgdata:/b/pgdata -v quantixa_data:/b/data `
+  -v quantixa_keys:/b/keys -v quantixa_skills:/b/skills -v "${PWD}:/out" `
+  alpine tar czf /out/quantixa-backup.tgz -C /b .
+```
+
+Copy the file to another device. It contains your findings, saved passwords and keys, so keep it where
+only you can open it.
+
+**Restore it on another PC.** Install Docker Desktop and open QUANTIXA there, but do not select
+**Start** yet. Copy the backup to the server's folder, run this command there, then select **Start**:
+
+```powershell
+docker run --rm -v quantixa_pgdata:/b/pgdata -v quantixa_data:/b/data `
+  -v quantixa_keys:/b/keys -v quantixa_skills:/b/skills -v "${PWD}:/out" `
+  alpine tar xzf /out/quantixa-backup.tgz -C /b
+```
+
+**Remove it.** If you use Docker Desktop only for QUANTIXA, uninstall Docker Desktop. This
+[deletes the server and all its data](https://docs.docker.com/desktop/uninstall/). If you also use it
+for other things, open it instead and delete everything whose name starts with `quantixa` or `artex`,
+first under **Containers**, then under **Volumes** and **Images**. Also delete the image `postgres` if
+nothing else uses it. Then run `docker builder prune --all` to delete the leftovers of the build, which
+take several gigabytes. After that, delete `QUANTIXA.exe` and the folder `%LOCALAPPDATA%\QUANTIXA`.
+
+### On any other server
+
 Run these commands in the `artex` folder on the server.
 
 | To | Run |
@@ -270,7 +387,13 @@ see [Backups](../README.md#backups).
 | --- | --- |
 | **Sign in** is greyed out | Tick **I have read and agree to Terms of Use**. |
 | Sign-in is refused after several tries | Wait 15 minutes. The server limits repeated attempts. |
-| The app says it could not reach the server | Open the same address in the phone's browser. If that fails too, check the address, the Wi-Fi or VPN, `ARTEX_BIND_ADDR` and the server's firewall. |
+| Windows says that it protected your PC | Select **More info**, then **Run anyway**. |
+| Windows says that Smart App Control blocked the app | It [allows no exceptions](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003) for apps without a trusted signature. Have your company sign `QUANTIXA.exe`, or turn Smart App Control off in **Windows Security → App & browser control**. |
+| Docker Desktop says that virtualization is off | [Turn it on](https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/topics/#virtualization-must-be-turned-on) in the BIOS or UEFI settings of the PC. |
+| The Windows app says that a part could not be built | Check your internet connection and disk space, then select **Try again**. If the last lines under **Show details** complain about a certificate, your network inspects encrypted traffic. This stops the build, and can later stop the AI model. Ask your IT department to exempt this PC, or use another network. |
+| The Windows app says that your network has reached Docker's download limit | [The limit](https://docs.docker.com/docker-hub/usage/pulls/) applies to the whole network, and your colleagues' downloads count too. Sign in to Docker Desktop with a free account, or wait a few hours. Then select **Try again**. |
+| The Windows app says that the server did not start | Select **Show details**. If the last lines say that port 8787 or 8788 is in use, close the other program that uses it. Otherwise, restart Docker Desktop. Then select **Try again**. |
+| The app says it could not reach the server | Open the same address in the phone's browser. If that fails too, check the address, the Wi-Fi or VPN, `ARTEX_BIND_ADDR` and the server's firewall. If the server is a Windows PC, set its network to **Private** in the Windows settings, and allow Docker Desktop in the Windows firewall. |
 | The app says the certificate is not trusted | Use a valid certificate, or install your company's CA certificate on the phone. |
 | The app shows a blank page | Update **Android System WebView** and **Chrome** in the Play Store, then tap **Reload**. |
 | The app says Android stopped the page | Close other apps, then connect again. |
