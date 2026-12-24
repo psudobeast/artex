@@ -438,7 +438,7 @@ func TestReconStormThroughTheProxy(t *testing.T) {
 		t.Fatalf("stopped: sweep %d, sibling %d, neighbour %d; want the sweep only", sweep.stopped.Load(), sibling.stopped.Load(), neighbour.stopped.Load())
 	}
 	before := target.hits.Load()
-	if code, body := reconFetch(t, sweep.c, target.URL+"/late"); code != 429 || !strings.Contains(body, "ARTEX-PROXY") || target.hits.Load() != before {
+	if code, body := reconFetch(t, sweep.c, target.URL+"/late"); code != 429 || !strings.Contains(body, "QUANTIXA-PROXY") || target.hits.Load() != before {
 		t.Fatalf("a stopped command still reaches the host: %d %q", code, body)
 	}
 	if code, _ := reconFetch(t, sweep.c, other.URL+"/"); code != 200 {
@@ -448,7 +448,7 @@ func TestReconStormThroughTheProxy(t *testing.T) {
 		t.Fatalf("the sibling is answered %d", code)
 	}
 	text := sweep.Finish()
-	if strings.Count(text, "[ARTEX not-found storm]") != 2 || !strings.Contains(text, "The last 80 answers") || !strings.Contains(text, "\n[ARTEX") {
+	if strings.Count(text, "[QUANTIXA not-found storm]") != 2 || !strings.Contains(text, "The last 80 answers") || !strings.Contains(text, "\n[QUANTIXA") {
 		t.Fatalf("result of the sweep = %q", text)
 	}
 	if text := neighbour.Finish(); text != "" {
@@ -513,7 +513,7 @@ func TestBackoffThroughTheProxy(t *testing.T) {
 		t.Fatalf("%d requests reached the target, want 3 without the one whose client left", n)
 	}
 	text := call.Finish()
-	if strings.Count(text, "[ARTEX target backoff]") != 1 || !strings.Contains(text, "HTTP 429") {
+	if strings.Count(text, "[QUANTIXA target backoff]") != 1 || !strings.Contains(text, "HTTP 429") {
 		t.Fatalf("result of the call = %q", text)
 	}
 }

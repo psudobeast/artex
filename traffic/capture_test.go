@@ -309,7 +309,7 @@ func TestTaskIDSurvivesConnClose(t *testing.T) {
 }
 
 // The clock of a flow starts after the pacing wait: time a request spent
-// queued by ARTEX itself must not be recorded as a slow target, or a paced run
+// queued by QUANTIXA itself must not be recorded as a slow target, or a paced run
 // would hand the timing oracle of traffic_blind_diff a delay of its own making.
 func TestFlowDurationExcludesPacingWait(t *testing.T) {
 	prev := egress.CurrentProfile()

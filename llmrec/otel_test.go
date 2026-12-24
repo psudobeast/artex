@@ -44,7 +44,7 @@ func (spanProvider) Complete(context.Context, llm.CompletionRequest) (llm.Messag
 		"end_turn", llm.Usage{InputTokens: 100, OutputTokens: 20, CacheReadTokens: 40}, nil
 }
 
-// captureSpans makes an in-memory exporter ARTEX's tracer provider for the
+// captureSpans makes an in-memory exporter QUANTIXA's tracer provider for the
 // test and turns content capture off unless the test turns it on.
 func captureSpans(t *testing.T) *tracetest.InMemoryExporter {
 	t.Helper()

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # egress-guard entrypoint.
 #   EGRESS_MODE           monitor (default: log only) | enforce (log + reject) | off (DNS only)
-#   ARTEX_SUBNET          the ARTEX docker network (must match docker-compose.yml)
+#   ARTEX_SUBNET          the QUANTIXA docker network (must match docker-compose.yml)
 #   ARTEX_GATEWAY         bridge gateway IP; dnsmasq listens here
 #   ARTEX_SUBNET6         optional IPv6 subnet; when set, enforce also drops its egress
 #   EGRESS_FILTER_GATEWAY 1 = in enforce, also drop non-DNS traffic from the subnet to the
@@ -13,7 +13,7 @@
 # Fail-closed (enforce): a blanket deny for the subnet's egress is installed BEFORE the allowlist
 # is built and removed only after setup completes. If any setup step fails, the ERR trap leaves
 # that deny in place and exits non-zero, so Docker restarts the guard while traffic stays blocked.
-# The operator then sees the ARTEX container lose outbound connectivity (except DNS) until the
+# The operator then sees the QUANTIXA container lose outbound connectivity (except DNS) until the
 # guard comes up cleanly. In monitor/off mode a setup failure is non-fatal by design (log only).
 set -Eeuo pipefail   # -E so the ERR trap fires for failures inside functions (apply_rules)
 
@@ -74,7 +74,7 @@ bootstrap_deny() {
     $IP6T -I DOCKER-USER 1 -s "$SUBNET6" -m comment --comment "$BOOT_CMT" -j DROP 2>/dev/null \
       || log "WARN: ip6tables unavailable; IPv6 egress NOT filtered"
   elif command -v "$IP6T" >/dev/null 2>&1; then
-    log "WARN: ARTEX_SUBNET6 unset; IPv6 egress is NOT filtered (keep the ARTEX network IPv4-only)"
+    log "WARN: ARTEX_SUBNET6 unset; IPv6 egress is NOT filtered (keep the QUANTIXA network IPv4-only)"
   fi
 }
 
@@ -132,7 +132,7 @@ apply_rules() {
 
   [ "$MODE" = off ] && { log "mode off: no firewall rules"; return; }
 
-  # Redirect every DNS query leaving the ARTEX network to dnsmasq, so tools with
+  # Redirect every DNS query leaving the QUANTIXA network to dnsmasq, so tools with
   # hard-coded resolvers (dnsx, bbot, dig @8.8.8.8) still populate the allowlist.
   $IPT -t nat -N ARTEX-DNS
   $IPT -t nat -A ARTEX-DNS -d "$GW" -j RETURN

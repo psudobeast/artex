@@ -1,0 +1,4 @@
+/QUANTIXA.exe
+/*.syso
+/dist/*
+!/dist/.gitkeep

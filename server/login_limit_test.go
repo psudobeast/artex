@@ -22,7 +22,7 @@ func newFakeClock() *fakeClock { return &fakeClock{t: time.Date(2026, 1, 1, 0, 0
 // oldPassword is 8 characters: valid under the old minimum, too short for a new password now.
 const oldPassword = "abcd1234"
 
-// loginServer returns a Server whose login reads the ARTEX user, with a
+// loginServer returns a Server whose login reads the QUANTIXA user, with a
 // stored hash of oldPassword, from memory instead of PostgreSQL.
 func loginServer(t *testing.T, clk *fakeClock) (*Server, func(remote, password string, hdr map[string]string) *httptest.ResponseRecorder) {
 	t.Helper()
@@ -31,10 +31,10 @@ func loginServer(t *testing.T, clk *fakeClock) (*Server, func(remote, password s
 		t.Fatal(err)
 	}
 	store := newMemSessions()
-	store.users["artex"].PasswordHash = string(hash)
+	store.users["quantixa"].PasswordHash = string(hash)
 	s := &Server{jwtKey: []byte("0123456789abcdef0123456789abcdef"), loginLimit: newLoginLimiter(clk.now), pwdLimit: newLoginLimiter(clk.now), sessions: store}
 	post := func(remote, password string, hdr map[string]string) *httptest.ResponseRecorder {
-		body := fmt.Sprintf(`{"username":"ARTEX","password":%q}`, password)
+		body := fmt.Sprintf(`{"username":"QUANTIXA","password":%q}`, password)
 		r := httptest.NewRequest("POST", "/api/auth/login", strings.NewReader(body))
 		r.RemoteAddr = remote
 		for k, v := range hdr {

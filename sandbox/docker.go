@@ -1069,7 +1069,7 @@ func (b *DockerBackend) hostPathForDest(ctx context.Context, dest string) string
 // shares with the panel at WorkerSkillsDir (a host bind, or a named volume on
 // Docker Desktop), or "" when the runner has no such mount and the worker keeps
 // the skills baked into its image. A mount that cannot be passed on exactly, has
-// no absolute host Source to check, or overlaps ARTEX's task, audit, data or key
+// no absolute host Source to check, or overlaps QUANTIXA's task, audit, data or key
 // dirs (or, for a bind, a system dir), is skipped with a log line.
 func (b *DockerBackend) workerSkillsBind(ctx context.Context) string {
 	for _, m := range b.selfMounts(ctx) {
@@ -1218,7 +1218,7 @@ func (b *DockerBackend) resolveHostKeysRoot(ctx context.Context) string {
 	return ""
 }
 
-// buildExtraBindPolicy resolves the operator allowlist and the refused ARTEX dirs
+// buildExtraBindPolicy resolves the operator allowlist and the refused QUANTIXA dirs
 // for one spawn. An allowlisted root is honoured only when identity bind-mounted
 // (ROOT:ROOT) into the runner, so its symlinks can be resolved here.
 func (b *DockerBackend) buildExtraBindPolicy(ctx context.Context) extraBindPolicy {
@@ -1244,7 +1244,7 @@ func (b *DockerBackend) buildExtraBindPolicy(ctx context.Context) extraBindPolic
 		}
 	}
 
-	// ARTEX's own runtime dirs are refused areas (with their parents, so /app/data
+	// QUANTIXA's own runtime dirs are refused areas (with their parents, so /app/data
 	// and the install dir are covered too). Each is added both cleaned and, best
 	// effort, fully symlink-resolved: normalizeExtraBind compares the symlink-resolved
 	// realSource against this set, so a symlinked install path would otherwise let a

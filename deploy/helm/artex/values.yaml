@@ -1,4 +1,4 @@
-# ARTEX on Kubernetes: the panel, PostgreSQL and artex-runner with the
+# QUANTIXA on Kubernetes: the panel, PostgreSQL and artex-runner with the
 # Kubernetes sandbox backend (ARTEX_RUNNER_BACKEND=kubernetes). Every agent
 # command runs in a per-task worker pod behind its own egress-proxy pod. Needs
 # Kubernetes 1.31+ and a CNI that enforces NetworkPolicy. The release

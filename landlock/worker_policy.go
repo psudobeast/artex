@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-// The allowlist ARTEX applies to agent commands inside an artex-worker
+// The allowlist QUANTIXA applies to agent commands inside an artex-worker
 // container, as data: which paths a command may read, write and execute, and
 // nothing else. artex-exec-wrap applies it with Restrict, and artex-runner
 // selects the mode; keeping the decision itself separate lets a reviewer read

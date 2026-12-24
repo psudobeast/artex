@@ -519,7 +519,7 @@ func contains(ss []string, v string) bool {
 // withoutCatalogControlledExternalTools fails closed for built-ins that cause
 // an outbound request when the tool catalog cannot be read. Most code defaults
 // remain available during a catalog outage; an unverified cve_lookup binding
-// must not make the selected identifier leave ARTEX.
+// must not make the selected identifier leave QUANTIXA.
 func withoutCatalogControlledExternalTools(tools []actool.CoreTool) []actool.CoreTool {
 	out := make([]actool.CoreTool, 0, len(tools))
 	for _, tool := range tools {

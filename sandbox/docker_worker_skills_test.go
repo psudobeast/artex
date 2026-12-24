@@ -178,7 +178,7 @@ func TestWorkerSkipsRunnerSkillsInArtexDirs(t *testing.T) {
 				{Type: "bind", Source: src, Destination: "/app/skills"},
 			}))
 			if len(got) != 0 {
-				t.Fatalf("worker skills binds = %q, want none for a source overlapping ARTEX's dirs", got)
+				t.Fatalf("worker skills binds = %q, want none for a source overlapping QUANTIXA's dirs", got)
 			}
 		})
 	}
@@ -209,7 +209,7 @@ func TestWorkerMountsRunnerSkillsBindUnderRoot(t *testing.T) {
 }
 
 func TestWorkerSkipsRunnerSkillsBindInRootHome(t *testing.T) {
-	// /root/ARTEX is neither hidden nor an ancestor of /root: only the ARTEX-dir
+	// /root/ARTEX is neither hidden nor an ancestor of /root: only the QUANTIXA-dir
 	// check refuses it, because it holds data/ and keys/.
 	for _, src := range []string{"/root", "/", "/root/.ssh", "/root/.docker/x", "/root/.config/skills", "/root/ARTEX"} {
 		t.Run(src, func(t *testing.T) {
@@ -258,7 +258,7 @@ func TestWorkerSkipsRunnerSkillsSourceWithColon(t *testing.T) {
 // worker sees different skills than the Skill tool lists.
 func TestComposeRunnerSharesPanelSkills(t *testing.T) {
 	type service struct {
-		Volumes []string
+		Volumes []any
 	}
 	load := func(file string) map[string]service {
 		raw, err := os.ReadFile("../" + file)
@@ -273,7 +273,8 @@ func TestComposeRunnerSharesPanelSkills(t *testing.T) {
 	}
 	skillsMount := func(svc service) (src, opts string, ok bool) {
 		for _, v := range svc.Volumes {
-			if parts := strings.Split(v, ":"); len(parts) >= 2 && parts[1] == WorkerSkillsDir {
+			short, _ := v.(string) // other mounts may use the long syntax
+			if parts := strings.Split(short, ":"); len(parts) >= 2 && parts[1] == WorkerSkillsDir {
 				return parts[0], strings.Join(parts[2:], ":"), true
 			}
 		}

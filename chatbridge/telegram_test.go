@@ -201,9 +201,9 @@ func TestTelegramSendIsPlainTextAndTruncated(t *testing.T) {
 
 func TestTelegramIdentity(t *testing.T) {
 	f, cfg := newFakeTelegram(t)
-	f.on("getMe", `{"ok":true,"result":{"id":123456789,"is_bot":true,"username":"artex_bot","first_name":"ARTEX"}}`, 200)
+	f.on("getMe", `{"ok":true,"result":{"id":123456789,"is_bot":true,"username":"artex_bot","first_name":"QUANTIXA"}}`, 200)
 	id, err := telegramTransport{}.Identity(context.Background(), cfg)
-	if err != nil || id.UserName != "artex_bot" || id.ID != "123456789" || id.Name != "ARTEX" {
+	if err != nil || id.UserName != "artex_bot" || id.ID != "123456789" || id.Name != "QUANTIXA" {
 		t.Fatalf("identity = %+v, %v", id, err)
 	}
 }

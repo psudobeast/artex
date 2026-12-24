@@ -145,7 +145,7 @@ func TestInterceptRowsTakeNULBytes(t *testing.T) {
 		if again, created := open("app\x00.example.com"); created || again != nul {
 			t.Fatalf("second call: request %d created=%v, want %d shared", again, created, nul)
 		}
-		pin, ok, err := d.ResolveTargetRequest(nul, true, "ARTEX", "192.0.2.1")
+		pin, ok, err := d.ResolveTargetRequest(nul, true, "QUANTIXA", "192.0.2.1")
 		if err != nil || !ok || pin == nil || pin.Host != "app\ufffd.example.com" {
 			t.Fatalf("approve: pin=%+v ok=%v err=%v", pin, ok, err)
 		}

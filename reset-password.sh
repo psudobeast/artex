@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # =============================================================================
-# ARTEX admin password reset script
+# QUANTIXA admin password reset script
 #
-# The login username is fixed as ARTEX; the password is stored as a bcrypt hash on
-# the ARTEX row of the users table (in the auth.password_hash setting on a database
+# The login username is fixed as QUANTIXA; the password is stored as a bcrypt hash on
+# the QUANTIXA row of the users table (in the auth.password_hash setting on a database
 # from before that table, which the server moves at its next start). The same
 # transaction increments auth.password_version and revokes the account's sessions.
 # This script uses pgcrypto to generate the bcrypt hash
 # in-database, compatible with the backend (x/crypto/bcrypt). The running process
-# reads that version only at startup, so ARTEX must be restarted after a reset.
+# reads that version only at startup, so QUANTIXA must be restarted after a reset.
 #
 # Two deployments:
 #   local (default) — host connects to the database directly with psql. Connection
@@ -129,7 +129,7 @@ info "deployment mode: $MODE"
 
 # ---- Collect the new password -------------------------------------------------
 if [[ -z "$NEWPASS" ]]; then
-  read -r -s -p "Enter new password (username is fixed as ARTEX): " NEWPASS; echo >&2
+  read -r -s -p "Enter new password (username is fixed as QUANTIXA): " NEWPASS; echo >&2
   [[ -n "$NEWPASS" ]] || die "password cannot be empty"
   read -r -s -p "Enter again to confirm: " NEWPASS2; echo >&2
   [[ "$NEWPASS" == "$NEWPASS2" ]] || die "the two entries do not match"
@@ -155,7 +155,7 @@ BEGIN;
 INSERT INTO settings(key, value)
 VALUES ('$PASS_KEY', crypt(:'newpw', gen_salt('bf', $BCRYPT_COST)))
 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now();
--- Login reads the password from the ARTEX row of users (#790): move the hash
+-- Login reads the password from the QUANTIXA row of users (#790): move the hash
 -- there. On a database without the users table yet (before migration 0029)
 -- the setting stays; the server moves it at its next start. The row is
 -- written before the version, in the order the server locks them.
@@ -164,9 +164,9 @@ BEGIN
   IF to_regclass('users') IS NOT NULL THEN
     UPDATE users SET password_hash = s.value, updated_at = now()
     FROM settings s
-    WHERE s.key = '$PASS_KEY' AND lower(users.username) = 'artex';
+    WHERE s.key = '$PASS_KEY' AND lower(users.username) IN ('quantixa', 'artex');
     IF NOT FOUND THEN
-      RAISE EXCEPTION 'user ARTEX is missing from the users table';
+      RAISE EXCEPTION 'user QUANTIXA is missing from the users table';
     END IF;
     DELETE FROM settings WHERE key = '$PASS_KEY';
   END IF;
@@ -183,7 +183,7 @@ BEGIN
   IF to_regclass('user_sessions') IS NOT NULL THEN
     UPDATE user_sessions SET revoked_at = now()
     WHERE revoked_at IS NULL
-      AND user_id IN (SELECT id FROM users WHERE lower(username) = 'artex');
+      AND user_id IN (SELECT id FROM users WHERE lower(username) IN ('quantixa', 'artex'));
   END IF;
 END
 \$\$;
@@ -223,7 +223,7 @@ if [[ "$MODE" == "local" ]]; then
 
   info "target database: $target"
   if [[ "$ASSUME_YES" -ne 1 ]]; then
-    read -r -p "Reset the ARTEX password in this database? [y/N] " ans
+    read -r -p "Reset the QUANTIXA password in this database? [y/N] " ans
     [[ "$ans" == "y" || "$ans" == "Y" ]] || die "cancelled"
   fi
 
@@ -276,7 +276,7 @@ else
 
   info "target: psql -U $DUSER -d $DNAME inside container $CONTAINER (exec=$EXEC_KIND)"
   if [[ "$ASSUME_YES" -ne 1 ]]; then
-    read -r -p "Reset the ARTEX password in this container database? [y/N] " ans
+    read -r -p "Reset the QUANTIXA password in this container database? [y/N] " ans
     [[ "$ans" == "y" || "$ans" == "Y" ]] || die "cancelled"
   fi
 
@@ -296,4 +296,4 @@ else
 fi
 
 unset ARTEX_RESET_NEWPASS
-echo "✓ ARTEX admin password has been reset. Restart ARTEX, then log in with username ARTEX and the new password. Sessions from before the restart stop working."
+echo "✓ QUANTIXA admin password has been reset. Restart QUANTIXA, then log in with username QUANTIXA and the new password. Sessions from before the restart stop working."

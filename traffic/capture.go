@@ -460,7 +460,7 @@ func (t *Traffic) upstreamClosed(c *mproxy.ConnContext) {
 
 // rememberFlowStart starts the clock of a flow. It is called once the request
 // is about to leave for the target, after the pacing wait: time the request
-// spent queued by ARTEX itself must not read as a slow target.
+// spent queued by QUANTIXA itself must not read as a slow target.
 func (t *Traffic) rememberFlowStart(f *mproxy.Flow) {
 	if f != nil {
 		t.flowStarts.Store(keyOf(f), time.Now())

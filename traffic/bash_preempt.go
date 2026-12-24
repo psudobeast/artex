@@ -584,10 +584,10 @@ func (g *BashLoopGuard) PreemptResponse(taskID, callToken, method string, u *url
 		return nil
 	}
 	if info, ok := call.preempted[key]; ok {
-		return proxyRefusal(fmt.Sprintf("[ARTEX-PROXY: loop preempted after %d identical responses]", info.Threshold))
+		return proxyRefusal(fmt.Sprintf("[QUANTIXA-PROXY: loop preempted after %d identical responses]", info.Threshold))
 	}
 	if _, ok := call.stopped[egress.HostKey(u)]; ok {
-		return proxyRefusal("[ARTEX-PROXY: command stopped, not-found storm]")
+		return proxyRefusal("[QUANTIXA-PROXY: command stopped, not-found storm]")
 	}
 	return nil
 }
@@ -663,7 +663,7 @@ func bashPreemptDigest(info bashPreemptInfo) string {
 	host := boundedOneLine(info.Key.Host, 120)
 	skeleton := boundedOneLine(info.Skeleton, 64)
 	exchange := boundedOneLine(info.ExchangeID, 32)
-	return fmt.Sprintf("[ARTEX proxy loop preemption] Endpoint %s %s%s stagnated for %d identical responses (status %d, skeleton %s, last exchange_id %s). The Bash command was stopped; change angle or input instead of repeating it, and record a negative fact if this direction is exhausted.",
+	return fmt.Sprintf("[QUANTIXA proxy loop preemption] Endpoint %s %s%s stagnated for %d identical responses (status %d, skeleton %s, last exchange_id %s). The Bash command was stopped; change angle or input instead of repeating it, and record a negative fact if this direction is exhausted.",
 		method, host, template, info.Count, info.Status, skeleton, exchange)
 }
 

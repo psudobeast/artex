@@ -5,11 +5,13 @@ import packageJson from "../../package.json";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "ARTEX",
+  name: "QUANTIXA",
+  // AGPL-3.0 section 13: users of a modified version must be offered its source.
+  sourceUrl: "https://github.com/psudobeast/artex",
   version: packageJson.version,
-  copyright: `© ${currentYear}, ARTEX.`,
+  copyright: `© ${currentYear}, QUANTIXA. Based on ARTEX (AGPL-3.0).`,
   meta: {
-    title: t("ARTEX — Autonomous Penetration Testing Console"),
+    title: t("QUANTIXA — Autonomous Penetration Testing Console"),
     description: t("Console for the LLM-driven autonomous penetration testing system"),
   },
 };

@@ -6,7 +6,7 @@ import (
 )
 
 // Attribute keys from the OTel GenAI semantic conventions
-// (github.com/open-telemetry/semantic-conventions-genai), plus ARTEX's own
+// (github.com/open-telemetry/semantic-conventions-genai), plus QUANTIXA's own
 // identifiers under the artex.* namespace.
 const (
 	AttrOperationName         = "gen_ai.operation.name"

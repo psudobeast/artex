@@ -4,6 +4,8 @@ export type SetupForm = {
   password: string;
   confirm: string;
   setupToken: string;
+  /** The token came with the address, so the page does not ask for it. False again once the server refuses it. */
+  tokenGiven: boolean;
 };
 
 export type SetupStatus = {
@@ -32,7 +34,7 @@ export type SetupPageAction =
   | { type: "submitFinished" };
 
 export const initialSetupPageState: SetupPageState = {
-  form: { password: "", confirm: "", setupToken: "" },
+  form: { password: "", confirm: "", setupToken: "", tokenGiven: false },
   status: { checking: true, unavailable: false, submitting: false, error: "" },
 };
 
@@ -49,8 +51,11 @@ export function setupPageReducer(state: SetupPageState, action: SetupPageAction)
     case "statusChecked":
       return withStatus(state, { checking: false });
     case "validationFailed":
-    case "submitFailed":
       return withStatus(state, { error: action.error });
+    case "submitFailed":
+      return withStatus(setSlice(state, "form", mergePatch(state.form, { tokenGiven: false })), {
+        error: action.error,
+      });
     case "submitStarted":
       return withStatus(state, { submitting: true, error: "" });
     case "submitFinished":

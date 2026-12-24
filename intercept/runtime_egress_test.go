@@ -183,7 +183,7 @@ func TestRuntimeEgressExemptsOwnProxyPorts(t *testing.T) {
 }
 
 // Only a command the sandbox worker runs may name the task's own egress proxy
-// without an approval: a connection ARTEX opens itself, a direct hop, or another
+// without an approval: a connection QUANTIXA opens itself, a direct hop, or another
 // tool's pre-check on the same task context still needs one.
 func TestRuntimeEgressOwnProxyNotExemptOutsideWorkerCommands(t *testing.T) {
 	g := newGate(t)
@@ -579,7 +579,7 @@ func TestRuntimeEgressExemptsOwnProxyAddress(t *testing.T) {
 	}
 }
 
-// The address exemption follows #1190's scoping: a connection ARTEX opens
+// The address exemption follows #1190's scoping: a connection QUANTIXA opens
 // itself, a direct hop or another tool's pre-check still needs an approval.
 func TestRuntimeEgressOwnProxyAddressNotExemptOutsideWorkerCommands(t *testing.T) {
 	g := newGate(t)

@@ -208,7 +208,7 @@ func TestFanOutNormalizesLegacyPendingModerateSnapshot(t *testing.T) {
 	ctx := context.Background()
 	medium := newTestChannel(t, d, notify.KindDingTalk, NotifyModeRealtime, `{"min_severity":"medium"}`)
 
-	// Simulate an event written by an older ARTEX version that is still waiting
+	// Simulate an event written by an older QUANTIXA version that is still waiting
 	// for fan-out when this version starts.
 	ev := addTestEvent(t, d, notify.EventFindingCreated, 1004, notify.Snapshot{Severity: "high", VulnClass: "SQL injection"})
 	if _, err := d.ExecContext(ctx, `UPDATE notification_events SET snapshot=jsonb_set(snapshot, '{severity}', '"moderate"'::jsonb) WHERE id=$1`, ev); err != nil {

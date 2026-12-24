@@ -1,5 +1,5 @@
 // Command artex-android-surface extracts a deterministic static surface from an
-// Android application package for ARTEX workers. It reads only the APK file
+// Android application package for QUANTIXA workers. It reads only the APK file
 // given on the command line and writes a versioned JSON document to stdout or
 // the path given with -o. It never executes code from the package and makes no
 // network connections; it runs inside the sandboxed worker like any other

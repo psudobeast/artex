@@ -287,7 +287,7 @@ func (s *Server) sessionOK(token string) bool {
 // principalForToken returns the principal of token when it is a live session:
 // a valid token for the password version this process has loaded, whose
 // session row is active and belongs to the user the token names (sub), or a
-// token from before session rows (legacyTokenOK) while ARTEX was enabled at
+// token from before session rows (legacyTokenOK) while QUANTIXA was enabled at
 // the last password state read. Every other token gets errInvalidSession. A
 // store error is returned as it is: the token is rejected then too, and the
 // caller answers 503 instead of 401 (writeAuthError).
@@ -342,11 +342,11 @@ var legacyTokenLog sync.Once
 // legacyTokenOK decides whether a valid token without a jti is accepted. Such
 // tokens were issued before session rows existed. They stay accepted until
 // they expire, so an upgrade signs no one out, but only in the shape those
-// releases issued: for ARTEX, issued before this process started, with an
+// releases issued: for QUANTIXA, issued before this process started, with an
 // expiry at most jwtTTL after issue. So no token without a jti outlives the
 // start of this process by more than jwtTTL. They have no row, so logout
 // cannot revoke them; a password change or rotate-secrets still does, through
-// the password version. principalForToken also refuses them while ARTEX is
+// the password version. principalForToken also refuses them while QUANTIXA is
 // disabled, and for good once a moved password replaced another
 // (auth.legacy_tokens_refused), both read with that version
 // (loadPasswordVersion). Returning false
@@ -365,7 +365,7 @@ func legacyTokenOK(c *sessionClaims) bool {
 
 // artexUsername is the break-glass account that migration 0029 seeds: the
 // first-time setup sets its password, and /api/auth/status reports on it.
-const artexUsername = "ARTEX"
+const artexUsername = "QUANTIXA"
 
 // sessionStore is the part of *db.DB that backs session tokens. A field on
 // Server so tests can run login without PostgreSQL.
@@ -473,16 +473,16 @@ type sessionCache struct {
 	gen     uint64
 	entries map[string]sessionCacheEntry
 	// legacyRefused: tokens without a session row are refused, because
-	// ARTEX, the only user they were issued for, was disabled or missing, or
+	// QUANTIXA, the only user they were issued for, was disabled or missing, or
 	// auth.legacy_tokens_refused was set, at the last password state read
 	// (loadPasswordVersion). legacyUserID is
-	// the ARTEX user's id from that read; it is 0 only before the first read,
+	// the QUANTIXA user's id from that read; it is 0 only before the first read,
 	// which a server without a database never makes.
 	legacyRefused bool
 	legacyUserID  int64
 }
 
-// setLegacyUser records the ARTEX user and the refusal setting read with the
+// setLegacyUser records the QUANTIXA user and the refusal setting read with the
 // password state: tokens without a session row are refused while the user is
 // missing or disabled, or when refused is set.
 func (c *sessionCache) setLegacyUser(artex *db.User, refused bool) {
@@ -679,8 +679,8 @@ func sessionUserAgent(r *http.Request) string {
 }
 
 // passwordHashKey is the setting where releases before the users table kept
-// the ARTEX password hash. loadPasswordVersion moves a hash found there onto
-// the ARTEX row.
+// the QUANTIXA password hash. loadPasswordVersion moves a hash found there onto
+// the QUANTIXA row.
 func (s *Server) passwordHashKey() string {
 	if s.authHashKey != "" {
 		return s.authHashKey
@@ -852,7 +852,7 @@ func (s *Server) initSetupToken() {
 	var err error
 	for attempt := 1; attempt <= 3; attempt++ {
 		// A hash still in the old setting counts: loadPasswordVersion
-		// moves it onto the ARTEX row after this.
+		// moves it onto the QUANTIXA row after this.
 		hash, _, err = s.m.pg.GetSetting(s.passwordHashKey())
 		if err == nil && hash == "" {
 			var u *db.User
@@ -888,8 +888,8 @@ func (s *Server) initSetupToken() {
 }
 
 // loadPasswordVersion reads the password state: it moves a password hash
-// left in the old setting (passwordHashKey) onto the ARTEX row, reads
-// auth.password_version, and reads whether ARTEX is enabled and whether
+// left in the old setting (passwordHashKey) onto the QUANTIXA row, reads
+// auth.password_version, and reads whether QUANTIXA is enabled and whether
 // auth.legacy_tokens_refused is set, which tokens from before session rows
 // need (legacyUser). A missing version key leaves the version at zero,
 // which accepts every valid token. A step that
@@ -909,8 +909,8 @@ func (s *Server) loadPasswordVersion() {
 		if moved, err = s.m.pg.MovePasswordSetting(s.passwordHashKey(), s.passwordVersionKey(), s.legacyRefusedKey(), artexUsername); moved {
 			log.Printf("[auth] the %s password moved from the setting %s to the users table", artexUsername, s.passwordHashKey())
 		} else if errors.Is(err, db.ErrUserInvalid) {
-			// No ARTEX row to move the hash onto: keep the setting and go on, so
-			// other users can still sign in. ARTEX itself cannot sign in then.
+			// No QUANTIXA row to move the hash onto: keep the setting and go on, so
+			// other users can still sign in. QUANTIXA itself cannot sign in then.
 			log.Printf("[auth] the setting %s holds a password but there is no local %s user; it is kept: %v", s.passwordHashKey(), artexUsername, err)
 			err = nil
 		}
@@ -1075,7 +1075,7 @@ func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// authenticate matched the token's subject to its session row, or, for a
-	// token from before session rows, to an enabled ARTEX. The row found by
+	// token from before session rows, to an enabled QUANTIXA. The row found by
 	// name must still be the principal's user: a session check trusted from
 	// the cache can be up to sessionRecheck old.
 	u, err := pg.GetUserByUsername(p.Username)

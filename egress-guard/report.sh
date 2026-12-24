@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Calibration report for egress-guard.
 #  1) destinations the firewall flagged (would be / were blocked), mapped back to DNS names
-#  2) names the ARTEX container resolved that are NOT covered by the allowlist
+#  2) names the QUANTIXA container resolved that are NOT covered by the allowlist
 # Usage: egress-guard/report.sh [since]   (default since: "24 hours ago"; journalctl syntax)
 # Reading the kernel log needs the adm/systemd-journal group or sudo.
 set -euo pipefail
