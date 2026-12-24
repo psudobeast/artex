@@ -356,10 +356,18 @@ docker run --rm -v quantixa_pgdata:/b/pgdata -v quantixa_data:/b/data `
 
 **Remove it.** If you use Docker Desktop only for QUANTIXA, uninstall Docker Desktop. This
 [deletes the server and all its data](https://docs.docker.com/desktop/uninstall/). If you also use it
-for other things, open it instead and delete everything whose name starts with `quantixa` or `artex`,
-first under **Containers**, then under **Volumes** and **Images**. Also delete the image `postgres` if
-nothing else uses it. Then run `docker builder prune --all` to delete the leftovers of the build, which
-take several gigabytes. After that, delete `QUANTIXA.exe` and the folder `%LOCALAPPDATA%\QUANTIXA`.
+for other things:
+
+1. In Docker Desktop, delete everything whose name starts with `quantixa` or `artex`, first under
+   **Containers**, then under **Volumes** and **Images**. Also delete the image `postgres` if nothing
+   else uses it.
+2. Delete the leftovers of the build, which take several gigabytes:
+
+   ```powershell
+   docker builder prune --all
+   ```
+
+In both cases, delete `QUANTIXA.exe` and the folder `%LOCALAPPDATA%\QUANTIXA` at the end.
 
 ### On any other server
 
