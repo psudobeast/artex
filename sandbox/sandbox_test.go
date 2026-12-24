@@ -474,6 +474,42 @@ func TestGHCRComposeLandlockSettings(t *testing.T) {
 	}
 }
 
+// With a volume for the panel but ./data for the runner, a file the server writes
+// for a task is missing in the task's sandbox, and the other way round.
+func TestDesktopComposeSharesTaskFiles(t *testing.T) {
+	for _, base := range []string{"../docker-compose.yml", "../docker-compose.ghcr.yml"} {
+		cfg := renderComposeFiles(t, []string{base, "../docker-compose.desktop.yml"}, "COMPOSE_PROJECT_NAME=demo")
+		mount := func(service, target string) map[string]any {
+			for _, v := range cfg.Services[service].Volumes {
+				if v["target"] == target {
+					return v
+				}
+			}
+			return nil
+		}
+		panel := mount("artex", "/app/data")
+		if panel["type"] != "volume" {
+			t.Fatalf("%s: artex mounts %v at /app/data, want a volume", base, panel)
+		}
+		for _, dir := range []string{"tasks", "egress-audit"} {
+			m := mount("artex-runner", "/app/data/"+dir)
+			volume, _ := m["volume"].(map[string]any)
+			if m["type"] != "volume" || m["source"] != panel["source"] || volume["subpath"] != dir {
+				t.Errorf("%s: artex-runner mounts %v at /app/data/%s, want that folder of the panel's volume %v", base, m, dir, panel["source"])
+			}
+		}
+		for name, want := range map[string]string{
+			"ARTEX_HOST_WORKSPACE_ROOT": "/var/lib/docker/volumes/demo_data/_data/tasks",
+			"ARTEX_HOST_AUDIT_ROOT":     "/var/lib/docker/volumes/demo_data/_data/egress-audit",
+			"ARTEX_HOST_KEYS_ROOT":      "/var/lib/docker/volumes/demo_keys/_data",
+		} {
+			if got := cfg.Services["artex-runner"].Environment[name]; got != want {
+				t.Errorf("%s: %s = %q, want %q", base, name, got, want)
+			}
+		}
+	}
+}
+
 // The compatibility overlay can mask a missing key in the base file.
 func TestComposeLandlockSettings(t *testing.T) {
 	for _, file := range []string{"docker-compose.yml", "docker-compose.ghcr.yml", "docker-compose.sandbox.yml"} {
