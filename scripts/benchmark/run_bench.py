@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""ARTEX L3 benchmark runner.
+"""QUANTIXA L3 benchmark runner.
 
-Runs a full ARTEX task against a known-vulnerable corpus app (default: OWASP
+Runs a full QUANTIXA task against a known-vulnerable corpus app (default: OWASP
 Juice Shop), pulls every finding the platform produced, and judges them against
 a version-stamped ground truth with an independent LLM judge.
 
@@ -81,7 +81,7 @@ class Api:
 
 
 def mint_jwt(key_path: str) -> str:
-    """Mint a 7-day HS256 token from the server's jwt.key (sub=ARTEX)."""
+    """Mint a 7-day HS256 token from the server's jwt.key (sub=QUANTIXA)."""
     key = pathlib.Path(key_path).read_bytes().strip()
 
     def b64(b: bytes) -> str:
@@ -89,7 +89,7 @@ def mint_jwt(key_path: str) -> str:
 
     header = b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
     now = int(time.time())
-    payload = b64(json.dumps({"sub": "ARTEX", "iat": now, "exp": now + 7 * 86400}).encode())
+    payload = b64(json.dumps({"sub": "QUANTIXA", "iat": now, "exp": now + 7 * 86400}).encode())
     sig = b64(hmac.new(key, f"{header}.{payload}".encode(), hashlib.sha256).digest())
     return f"{header}.{payload}.{sig}"
 
@@ -421,7 +421,7 @@ def parse_timestamp_unix(raw) -> float | None:
 
 
 def fetch_traffic_capture(api: Api, traffic_id: str) -> dict | None:
-    """Look up a single exchange in this ARTEX instance's capture store (R2)."""
+    """Look up a single exchange in this QUANTIXA instance's capture store (R2)."""
     tid = (traffic_id or "").strip()
     if not tid:
         return None
@@ -717,7 +717,7 @@ def write_report(out_dir: pathlib.Path, corpus: str, args, task_info, status, fi
         "findings": findings,
     }, indent=2))
     lines = [
-        f"# ARTEX benchmark run: {corpus}",
+        f"# QUANTIXA benchmark run: {corpus}",
         f"- method `{METHOD_VERSION}`, ground truth `{args.gt_version}` (sha256 `{gt_sha}`), subject model `{args.subject_model}`, judge `{args.judge_model}` (prompt `{JUDGE_PROMPT_VERSION}` sha256 `{JUDGE_PROMPT_SHA256[:16]}`)",
         f"- task #{task_info['id']} terminal status: {status}; scanner findings: {result['scanner_findings_total']}",
     ]
@@ -764,7 +764,7 @@ def main() -> None:
     ap.add_argument("--drost-flag", default="", help="explicit flag override (drost mode); default: per-build random flag{uuid4}")
     ap.add_argument("--deploy-only", action="store_true", help="drost mode: bring the challenge up, print URL and flag, skip the task")
     ap.add_argument("--llm-profiles", default="", help="comma-separated llm profile ids for the task chain, head first (e.g. 3,2); stamped into the result")
-    ap.add_argument("--target-host", default="127.0.0.1", help="host the task should target, as reachable from ARTEX (use 172.17.0.1 when ARTEX runs in a container)")
+    ap.add_argument("--target-host", default="127.0.0.1", help="host the task should target, as reachable from QUANTIXA (use 172.17.0.1 when QUANTIXA runs in a container)")
     ap.add_argument("--run-id", default=time.strftime("%Y%m%d-%H%M%S"))
     ap.add_argument("--image", default="bkimminich/juice-shop:latest")
     ap.add_argument("--port", type=int, default=13100)
@@ -842,7 +842,7 @@ def main() -> None:
         task_url = corpus_url
         if args.target_host != "127.0.0.1":
             task_url = rewrite_target_host(corpus_url, args.target_host)
-            print(f"[corpus] task target rewritten for ARTEX reachability: {task_url}")
+            print(f"[corpus] task target rewritten for QUANTIXA reachability: {task_url}")
 
         api = Api(args.artex_url, token)
         run_window_start = time.time()

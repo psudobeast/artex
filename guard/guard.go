@@ -416,7 +416,7 @@ func TargetBlockMessage(res intercept.TargetResult) string {
 		}
 		reason = "target " + target + ": " + reason
 	}
-	msg := "[ARTEX platform control, not target defense] " + res.Code + ": " + reason + ". " + targetGuidance[res.Code]
+	msg := "[QUANTIXA platform control, not target defense] " + res.Code + ": " + reason + ". " + targetGuidance[res.Code]
 	if res.Code == intercept.TargetDenied && !strings.Contains(res.Reason, "timed out") && !strings.Contains(res.Reason, "wait bound") {
 		// A structured hint so the worker corrects the call on the first retry
 		// instead of repeating the same denied one (issue #1688). Timeout and
@@ -426,7 +426,7 @@ func TargetBlockMessage(res intercept.TargetResult) string {
 	return msg
 }
 
-// systemBlockMessage frames an intercept block as an ARTEX platform-governance
+// systemBlockMessage frames an intercept block as a QUANTIXA platform-governance
 // decision so the agent does not mistake it for a target-side defense.
 //
 // The bare reasons ("this tool is forbidden" / "user rejected") read exactly like a WAF/403 on
@@ -439,7 +439,7 @@ func TargetBlockMessage(res intercept.TargetResult) string {
 // Audit/history rows keep the raw reason (see Interceptor.Log); only the
 // model-facing tool_result carries this framing.
 func systemBlockMessage(reason string) string {
-	return "[ARTEX platform control, not target defense] This call was intercepted by the platform. " +
+	return "[QUANTIXA platform control, not target defense] This call was intercepted by the platform. " +
 		"Reason: " + capBlockReason(reason) + ". This operation is forbidden."
 }
 

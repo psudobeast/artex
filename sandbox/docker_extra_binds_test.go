@@ -136,7 +136,7 @@ func TestBuildExtraBindPolicyIdentityAndRefused(t *testing.T) {
 	if _, ok := p.allowRootsInRunner["/srv/notmounted"]; ok {
 		t.Fatalf("an un-mounted allowlisted root must be refused, not in allowRootsInRunner")
 	}
-	// ARTEX's own dirs are refused, including the keys dir derived from the workspace.
+	// QUANTIXA's own dirs are refused, including the keys dir derived from the workspace.
 	if !pathInSlice(p.refusedHostRoots, "/opt/artex/data/tasks") {
 		t.Fatalf("refusedHostRoots missing the host workspace root: %v", p.refusedHostRoots)
 	}
@@ -146,7 +146,7 @@ func TestBuildExtraBindPolicyIdentityAndRefused(t *testing.T) {
 }
 
 func TestBuildExtraBindPolicyRefusesSymlinkResolvedArtexDir(t *testing.T) {
-	// When an ARTEX dir's host path is itself a symlink, refusedHostRoots must carry
+	// When a QUANTIXA dir's host path is itself a symlink, refusedHostRoots must carry
 	// BOTH the lexical form and its EvalSymlinks-resolved target, so a resolved
 	// extra-bind source cannot slip past by reaching the dir through the symlink.
 	base := t.TempDir()

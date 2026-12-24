@@ -260,6 +260,7 @@ var (
 		"(quoted text) blocked by hook -",
 		"(quoted text) blocked by platform notice -",
 		"(quoted text) artex platform control -",
+		"(quoted text) quantixa platform control -",
 		"(quoted text) budget reached -",
 		"(quoted text) egress proxy -",
 		"(quoted text) resource exhaustion -",

@@ -59,7 +59,7 @@ func TestTargetGateAsksForPayloadWithNUL(t *testing.T) {
 	if host := row.Audit.Targets[0].Host; host != "evil\ufffd.example.com" || !strings.Contains(row.Reason, host) {
 		t.Fatalf("the approver sees host %q, reason %q", host, row.Reason)
 	}
-	if err := ic.Decide(row.ID, true, "ARTEX", "198.51.100.9"); !errors.Is(err, db.ErrTargetPinEmpty) {
+	if err := ic.Decide(row.ID, true, "QUANTIXA", "198.51.100.9"); !errors.Is(err, db.ErrTargetPinEmpty) {
 		t.Fatalf("approval of a host with a NUL: %v, want %v", err, db.ErrTargetPinEmpty)
 	}
 	if got := pins(t, d, scope); len(got) != 0 || res.lookups("evil.example.com") != 0 {

@@ -20,7 +20,7 @@ import (
 )
 
 // clearOTelEnv unsets every variable Init reads, so a test starts from "not
-// configured" whatever the developer's shell exports, and turns ARTEX's spans
+// configured" whatever the developer's shell exports, and turns QUANTIXA's spans
 // off afterwards so tests do not leak an SDK provider into each other.
 func clearOTelEnv(t *testing.T) {
 	t.Helper()
@@ -237,7 +237,7 @@ func TestValidLengthLimitIsHonoured(t *testing.T) {
 }
 
 // A provider that something else in the process installed as the OTel global
-// must not turn ARTEX's spans on.
+// must not turn QUANTIXA's spans on.
 func TestTracerIgnoresGlobalProviderWhenDisabled(t *testing.T) {
 	clearOTelEnv(t)
 	exporter := tracetest.NewInMemoryExporter()

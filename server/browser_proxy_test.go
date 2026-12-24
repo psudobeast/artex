@@ -63,7 +63,7 @@ func TestBrowserMCPRowWithCaptureCAPin(t *testing.T) {
 		t.Fatal(err)
 	}
 	tmpl := &x509.Certificate{
-		SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "ARTEX Test Capture CA"},
+		SerialNumber: big.NewInt(1), Subject: pkix.Name{CommonName: "QUANTIXA Test Capture CA"},
 		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour),
 		IsCA: true, BasicConstraintsValid: true,
 	}

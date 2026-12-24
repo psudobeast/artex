@@ -178,7 +178,7 @@ func TestWorkerSkipsRunnerSkillsInArtexDirs(t *testing.T) {
 				{Type: "bind", Source: src, Destination: "/app/skills"},
 			}))
 			if len(got) != 0 {
-				t.Fatalf("worker skills binds = %q, want none for a source overlapping ARTEX's dirs", got)
+				t.Fatalf("worker skills binds = %q, want none for a source overlapping QUANTIXA's dirs", got)
 			}
 		})
 	}
@@ -209,7 +209,7 @@ func TestWorkerMountsRunnerSkillsBindUnderRoot(t *testing.T) {
 }
 
 func TestWorkerSkipsRunnerSkillsBindInRootHome(t *testing.T) {
-	// /root/ARTEX is neither hidden nor an ancestor of /root: only the ARTEX-dir
+	// /root/ARTEX is neither hidden nor an ancestor of /root: only the QUANTIXA-dir
 	// check refuses it, because it holds data/ and keys/.
 	for _, src := range []string{"/root", "/", "/root/.ssh", "/root/.docker/x", "/root/.config/skills", "/root/ARTEX"} {
 		t.Run(src, func(t *testing.T) {

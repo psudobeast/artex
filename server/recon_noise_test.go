@@ -76,7 +76,7 @@ func TestEngineReconWiring(t *testing.T) {
 	if text := sweep(); text != "" {
 		t.Fatalf("an intent that starts keeps its old run: %q", text)
 	}
-	if text := sweep(); !strings.Contains(text, "[ARTEX not-found storm] 60 answers") {
+	if text := sweep(); !strings.Contains(text, "[QUANTIXA not-found storm] 60 answers") {
 		t.Fatalf("100 answers of one intent add %q", text)
 	}
 	f.start(41)

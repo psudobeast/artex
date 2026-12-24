@@ -264,7 +264,7 @@ func TestExtraBindSymlinkEscapesRootRefused(t *testing.T) {
 func TestExtraBindSymlinkIntoRefusedRootRefused(t *testing.T) {
 	root := t.TempDir()
 	skipIfUnderRefused(t, root)
-	// Pretend ARTEX keys live under the root; add them to the refused set.
+	// Pretend QUANTIXA keys live under the root; add them to the refused set.
 	keys := filepath.Join(root, "keys")
 	if err := os.Mkdir(keys, 0o755); err != nil {
 		t.Fatal(err)

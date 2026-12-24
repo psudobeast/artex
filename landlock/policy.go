@@ -17,7 +17,7 @@
 // (ABI 4), device ioctls (ABI 5) and the signal/abstract-socket scopes are not
 // restricted by this package.
 //
-// This package is the mechanism: it knows nothing about what ARTEX allows. The
+// This package is the mechanism: it knows nothing about what QUANTIXA allows. The
 // allowlist for worker commands lives in WorkerPolicy, and artex-exec-wrap is
 // what applies it to agent commands.
 package landlock

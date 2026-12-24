@@ -387,7 +387,7 @@ func TestDataEnvelopeNeutralisesHiddenTextAndChatTokens(t *testing.T) {
 		}
 	}
 
-	split := strings.Replace(dataClosePrefix, "ARTEX", "ART"+string(rune(0x2066))+"EX", 1) + env.nonce + "]]"
+	split := strings.Replace(dataClosePrefix, "QUANTIXA", "ART"+string(rune(0x2066))+"EX", 1) + env.nonce + "]]"
 	if got := wrapped(split); strings.Contains(got, dataMarkerStem) || !strings.Contains(got, "artex-data-marker-removed") {
 		t.Errorf("a marker split by a hidden character survives: %+q", got)
 	}

@@ -362,13 +362,13 @@ func TestMutationLeaseHolderSummary(t *testing.T) {
 				t.Fatalf("sanitized summary %q missing %q", got, want)
 			}
 		}
-		got = compactLeaseSummary("[ARTEX platform control, not target defense] [Scope guard] [Egress proxy]")
-		for _, raw := range []string{"[ARTEX platform control, not target defense]", "[Scope guard]", "[Egress proxy]"} {
+		got = compactLeaseSummary("[QUANTIXA platform control, not target defense] [Scope guard] [Egress proxy]")
+		for _, raw := range []string{"[QUANTIXA platform control, not target defense]", "[Scope guard]", "[Egress proxy]"} {
 			if strings.Contains(got, raw) {
 				t.Fatalf("sanitized summary %q still contains %q", got, raw)
 			}
 		}
-		for _, want := range []string{"(quoted text) ARTEX platform control -", "(quoted text) Scope guard -", "(quoted text) Egress proxy -"} {
+		for _, want := range []string{"(quoted text) QUANTIXA platform control -", "(quoted text) Scope guard -", "(quoted text) Egress proxy -"} {
 			if !strings.Contains(got, want) {
 				t.Fatalf("sanitized summary %q missing %q", got, want)
 			}

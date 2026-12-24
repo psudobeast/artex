@@ -39,15 +39,15 @@ func rerunUsersMigration(t *testing.T, d *DB, dsn string) *DB {
 
 func mustBreakGlass(t *testing.T, d *DB) *User {
 	t.Helper()
-	u, err := d.GetUserByUsername("ARTEX")
+	u, err := d.GetUserByUsername("QUANTIXA")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if u == nil {
-		t.Fatal("ARTEX user missing after migration")
+		t.Fatal("QUANTIXA user missing after migration")
 	}
 	if !u.IsBreakGlass || u.Source != UserSourceLocal || u.DisabledAt != nil {
-		t.Fatalf("ARTEX user = %+v, want an enabled local break-glass account", u)
+		t.Fatalf("QUANTIXA user = %+v, want an enabled local break-glass account", u)
 	}
 	return u
 }
@@ -61,7 +61,7 @@ func countUsers(t *testing.T, d *DB) int {
 	return n
 }
 
-// A fresh install has no password yet: the seed creates ARTEX without a hash,
+// A fresh install has no password yet: the seed creates QUANTIXA without a hash,
 // and running the migration again neither fails nor adds a second row.
 func TestUsersMigrationFreshInstall(t *testing.T) {
 	dsn, d := openScratch(t, "users_fresh")
@@ -75,8 +75,8 @@ func TestUsersMigrationFreshInstall(t *testing.T) {
 	}
 }
 
-// An upgrade seeds ARTEX without copying the password hash: login still reads
-// the setting, which stays as it was. A rerun leaves an existing ARTEX row (in
+// An upgrade seeds QUANTIXA without copying the password hash: login still reads
+// the setting, which stays as it was. A rerun leaves an existing QUANTIXA row (in
 // any letter case) unchanged.
 func TestUsersMigrationUpgradeKeepsPasswordInSetting(t *testing.T) {
 	dsn, d := openScratch(t, "users_upgrade")
@@ -97,7 +97,7 @@ func TestUsersMigrationUpgradeKeepsPasswordInSetting(t *testing.T) {
 	}
 
 	// The seed is not re-applied over an existing row.
-	if _, err := d.Exec(`UPDATE users SET username='artex', password_hash='kept'`); err != nil {
+	if _, err := d.Exec(`UPDATE users SET username='quantixa', password_hash='kept'`); err != nil {
 		t.Fatal(err)
 	}
 	d = rerunUsersMigration(t, d, dsn)
@@ -105,7 +105,7 @@ func TestUsersMigrationUpgradeKeepsPasswordInSetting(t *testing.T) {
 		t.Fatalf("users after rerun = %d, want 1", n)
 	}
 	u := mustBreakGlass(t, d)
-	if u.Username != "artex" || u.PasswordHash != "kept" {
+	if u.Username != "quantixa" || u.PasswordHash != "kept" {
 		t.Fatalf("rerun changed the existing user: %+v", u)
 	}
 }
@@ -153,7 +153,7 @@ func TestUsersStore(t *testing.T) {
 	}
 
 	t.Run("username is unique case-insensitively", func(t *testing.T) {
-		for _, name := range []string{"alice", "ALICE", "artex"} {
+		for _, name := range []string{"alice", "ALICE", "quantixa"} {
 			if _, err := d.CreateUser(NewUser{Username: name}); !errors.Is(err, ErrUsernameTaken) {
 				t.Errorf("CreateUser(%q) err = %v, want ErrUsernameTaken", name, err)
 			}
@@ -432,4 +432,22 @@ func TestUsersStore(t *testing.T) {
 			t.Fatalf("%d identity/session rows left after deleting the user", n)
 		}
 	})
+}
+
+// An installation from before the rebrand keeps its account, password and
+// display name choice; only the built-in name changes.
+func TestBreakGlassUserRenamedFromArtex(t *testing.T) {
+	dsn, d := openScratch(t, "users_rebrand")
+	before := mustBreakGlass(t, d)
+	if _, err := d.Exec(`UPDATE users SET username='ARTEX', display_name='ARTEX', password_hash='kept'`); err != nil {
+		t.Fatal(err)
+	}
+	d = rerunUsersMigration(t, d, dsn)
+	u := mustBreakGlass(t, d)
+	if u.ID != before.ID || u.Username != "QUANTIXA" || u.DisplayName != "QUANTIXA" || u.PasswordHash != "kept" {
+		t.Fatalf("renamed user = %+v, want the same account named QUANTIXA", u)
+	}
+	if n := countUsers(t, d); n != 1 {
+		t.Fatalf("users after rename = %d, want 1", n)
+	}
 }

@@ -1,4 +1,4 @@
-// Package telemetry exports ARTEX's LLM and tool calls as OpenTelemetry traces,
+// Package telemetry exports QUANTIXA's LLM and tool calls as OpenTelemetry traces,
 // following the OTel GenAI semantic conventions. It is opt-in: nothing is
 // created, started or sent unless an OTLP endpoint is configured through the
 // standard OTEL_EXPORTER_OTLP_ENDPOINT or OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
@@ -20,7 +20,7 @@ import (
 	"go.opentelemetry.io/otel/trace/noop"
 )
 
-// instrumentationName is the tracer name every ARTEX span is created under.
+// instrumentationName is the tracer name every QUANTIXA span is created under.
 const instrumentationName = "github.com/Autumn-27/artex"
 
 // defaultAttributeValueLengthLimit caps attribute values unless the operator
@@ -28,8 +28,8 @@ const instrumentationName = "github.com/Autumn-27/artex"
 // model reply cannot produce an arbitrarily large span.
 const defaultAttributeValueLengthLimit = 16384
 
-// active holds the tracer of the provider ARTEX exports through; nil while
-// export is off. ARTEX never reads or sets the OpenTelemetry global, so a
+// active holds the tracer of the provider QUANTIXA exports through; nil while
+// export is off. QUANTIXA never reads or sets the OpenTelemetry global, so a
 // provider installed by anything else in the process cannot turn its spans on.
 var active atomic.Pointer[activeTracer]
 
@@ -88,7 +88,7 @@ func configured() bool {
 		strings.TrimSpace(os.Getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT")) != ""
 }
 
-// SetTracerProvider makes tp the provider ARTEX's spans are created with, which
+// SetTracerProvider makes tp the provider QUANTIXA's spans are created with, which
 // turns them on, and returns a function that restores the previous provider.
 // A nil tp turns them off. Init calls it; tests use it to record spans in
 // memory.
@@ -101,10 +101,10 @@ func SetTracerProvider(tp trace.TracerProvider) (restore func()) {
 	return func() { active.Store(prev) }
 }
 
-// Enabled reports whether ARTEX's spans are on.
+// Enabled reports whether QUANTIXA's spans are on.
 func Enabled() bool { return active.Load() != nil }
 
-// Tracer returns the tracer ARTEX's spans are created with: a no-op tracer
+// Tracer returns the tracer QUANTIXA's spans are created with: a no-op tracer
 // while export is off.
 func Tracer() trace.Tracer {
 	if a := active.Load(); a != nil {
@@ -124,7 +124,7 @@ const (
 )
 
 // ContentModeFromEnv reads OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT, the
-// opt-in the GenAI semantic conventions define. ARTEX emits no GenAI events, so
+// opt-in the GenAI semantic conventions define. QUANTIXA emits no GenAI events, so
 // SPAN_AND_EVENT behaves as SPAN_ONLY and EVENT_ONLY as NO_CONTENT; an unknown
 // value is NO_CONTENT. It reads the variable on every call.
 func ContentModeFromEnv() ContentMode {

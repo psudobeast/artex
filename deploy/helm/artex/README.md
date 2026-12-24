@@ -1,6 +1,6 @@
-# ARTEX Helm chart
+# QUANTIXA Helm chart
 
-Deploys the ARTEX panel, PostgreSQL (or uses an external database) and `artex-runner` with the
+Deploys the QUANTIXA panel, PostgreSQL (or uses an external database) and `artex-runner` with the
 Kubernetes sandbox backend (`ARTEX_RUNNER_BACKEND=kubernetes`), and optionally the world model
 sidecar (`jepa.enabled`, see `docs/jepa.md`). Every agent command runs in a per-task worker pod
 behind its own egress-proxy pod. No container runtime socket is mounted.
@@ -83,7 +83,7 @@ With an external database, change the role's password there instead of the first
 
 | Value | What it is |
 |---|---|
-| `images.tag` | The ARTEX release the chart comes from (0.7.2 or later), or the tag of your own build of this checkout. Digests (`images.<image>.digest`) pin the exact image. |
+| `images.tag` | The QUANTIXA release the chart comes from (0.7.2 or later), or the tag of your own build of this checkout. Digests (`images.<image>.digest`) pin the exact image. |
 | `existingSecret` | The Secret from step 1. |
 | `sandbox.clusterCIDRs` | The cluster's pod, service and node CIDRs, IPv4 and IPv6. No task scope can open them or their NAT64 forms, and the panel's egress excepts them. |
 | `networkPolicy.apiServerCIDRs` | The kubernetes Service IP and the API server endpoint addresses. The runner reaches only these (on 443 and 6443), and no task scope can open them. |

@@ -83,7 +83,7 @@ func TestHintWAF(t *testing.T) {
 		t.Fatalf("two different refused requests are told: %q", text)
 	}
 	text = r.bash("curl", payloads("/search", 2, 6))
-	if strings.Count(text, "[ARTEX tool hint]") != 1 || !strings.Contains(text, "3 different requests to GET app.test/search were refused (HTTP 403, blocked exchange ") ||
+	if strings.Count(text, "[QUANTIXA tool hint]") != 1 || !strings.Contains(text, "3 different requests to GET app.test/search were refused (HTTP 403, blocked exchange ") ||
 		!strings.Contains(text, "(exchange "+normal+")") || !strings.Contains(text, "waf_differential {benign_baseline, blocked_probe}") {
 		t.Fatalf("the third refused request adds %q, normal is %s", text, normal)
 	}

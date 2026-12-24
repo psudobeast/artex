@@ -1,4 +1,4 @@
-// Package db is the PostgreSQL data source for ARTEX (replacing the old graph
+// Package db is the PostgreSQL data source for QUANTIXA (replacing the old graph
 // single-file SQLite). It opens the connection, applies the schema, and seeds
 // the built-in agents and variable catalog.
 //
@@ -615,6 +615,9 @@ func openWithMigrations(dsn string, migrations fs.FS) (*DB, error) {
 		if err := applyMigrations(context.Background(), conn, migrations); err != nil {
 			return fmt.Errorf("apply migrations: %w", err)
 		}
+		if err := renameBreakGlassUser(context.Background(), conn); err != nil {
+			return fmt.Errorf("rename break-glass user: %w", err)
+		}
 		if err := d.seedBuiltins(); err != nil {
 			return fmt.Errorf("seed builtins: %w", err)
 		}
@@ -628,6 +631,29 @@ func openWithMigrations(dsn string, migrations fs.FS) (*DB, error) {
 		testSchemaReady.Store(true)
 	}
 	return d, nil
+}
+
+// renameBreakGlassUser gives the account that migration 0029 seeds as ARTEX the
+// QUANTIXA name that login uses. The id, password and history stay. It is not a
+// numbered migration so that numbers keep matching the upstream project, whose
+// later migrations can then be merged. A database that already has another
+// QUANTIXA user fails on the unique index instead of merging two accounts.
+func renameBreakGlassUser(ctx context.Context, conn *sql.Conn) error {
+	var ready bool
+	if err := conn.QueryRowContext(ctx, `SELECT to_regclass('users') IS NOT NULL`).Scan(&ready); err != nil || !ready {
+		return err
+	}
+	// A replay of 0029 on a renamed database seeds a second, empty ARTEX row.
+	if _, err := conn.ExecContext(ctx, `DELETE FROM users
+		WHERE lower(username) = 'artex' AND is_break_glass AND password_hash IS NULL
+		AND EXISTS (SELECT 1 FROM users WHERE lower(username) = 'quantixa' AND is_break_glass)`); err != nil {
+		return err
+	}
+	_, err := conn.ExecContext(ctx, `UPDATE users SET username = 'QUANTIXA',
+		display_name = CASE WHEN display_name = 'ARTEX' THEN 'QUANTIXA' ELSE display_name END,
+		updated_at = now()
+		WHERE lower(username) = 'artex' AND is_break_glass`)
+	return err
 }
 
 // builtinAgent describes one of the fixed agents and its prompt-variable catalog.

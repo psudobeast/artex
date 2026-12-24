@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Atomically rotate ARTEX's jwt.key and secret.key, re-encrypting database
+# Atomically rotate QUANTIXA's jwt.key and secret.key, re-encrypting database
 # secrets at rest and invalidating all active web/API sessions.
 #
 # Usage:
@@ -140,4 +140,4 @@ PY
 fi
 
 echo "[rotate-secrets] rotated $JWT_PATH and $SECRET_PATH (mode 0600 in 0700 dir)."
-echo "[rotate-secrets] all existing JWT sessions are invalidated; restart ARTEX to load the new keys."
+echo "[rotate-secrets] all existing JWT sessions are invalidated; restart QUANTIXA to load the new keys."

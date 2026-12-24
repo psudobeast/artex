@@ -156,7 +156,7 @@ func ValidSeverity(s string) bool {
 	return false
 }
 
-// NormalizeSeverity canonicalizes ARTEX's four public severities and common
+// NormalizeSeverity canonicalizes QUANTIXA's four public severities and common
 // aliases. Unknown values are preserved so legacy findings remain visible and
 // exports can keep their existing "Other" handling without overstating them.
 func NormalizeSeverity(s string) string {

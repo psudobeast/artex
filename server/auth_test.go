@@ -319,7 +319,7 @@ func TestAuthInitRequiresSetupToken(t *testing.T) {
 		t.Helper()
 		u, err := m.pg.GetUserByUsername(artexUsername)
 		if err != nil || u == nil {
-			t.Fatalf("ARTEX user: %v, %v", u, err)
+			t.Fatalf("QUANTIXA user: %v, %v", u, err)
 		}
 		return u.PasswordHash
 	}

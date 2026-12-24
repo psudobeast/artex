@@ -186,7 +186,7 @@ test("HAR export keeps the active company and other traffic filters", async () =
     assert.equal(url.searchParams.get("method"), "GET");
     assert.equal(url.searchParams.get("since"), "2026-06-01T08:00:00Z");
     assert.equal(url.searchParams.get("until"), "2026-06-01T09:00:00Z");
-    assert.equal(b.downloads[0].download, "artex-traffic.har");
+    assert.equal(b.downloads[0].download, "quantixa-traffic.har");
     assert.equal(b.downloads[0].clicked, true);
     assert.equal(b.downloads[0].removed, true);
     assert.deepEqual(b.revokedObjectURLs, ["blob:fixture"]);
@@ -305,7 +305,7 @@ test("openSSE wires the token getter and clearSession into SSEStream", () => {
 
 test("a 401 from /auth/login keeps the session and reports the server message", async () => {
   const b = browser(() => ({ status: 401, body: '{"error":"Incorrect username or password"}' }));
-  const err = await b.api.login("ARTEX", "wrong").then(
+  const err = await b.api.login("QUANTIXA", "wrong").then(
     () => assert.fail("login should fail"),
     (e) => e,
   );
@@ -319,7 +319,7 @@ test("a 401 from /auth/login keeps the session and reports the server message", 
 
 test("a 401 from /auth/login without a JSON body falls back to Unauthorized", async () => {
   const b = browser(() => ({ status: 401, body: "<html>401</html>" }));
-  const err = await b.api.login("ARTEX", "wrong").then(
+  const err = await b.api.login("QUANTIXA", "wrong").then(
     () => assert.fail("login should fail"),
     (e) => e,
   );

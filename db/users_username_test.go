@@ -15,7 +15,7 @@ func TestValidUsername(t *testing.T) {
 		username string
 		wantErr  bool
 	}{
-		{"plain", "ARTEX", false},
+		{"plain", "QUANTIXA", false},
 		{"inner space", "Alice Smith", false},
 		{"unicode", "é" + strings.Repeat("a", UsernameMaxChars-1), false},
 		{"exactly max", strings.Repeat("a", UsernameMaxChars), false},

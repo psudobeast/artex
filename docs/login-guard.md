@@ -37,7 +37,7 @@ that password.
 
 ## What the agent sees
 
-The proxy answers a held login with a 429 that starts with `[ARTEX-PROXY: login not
+The proxy answers a held login with a 429 that starts with `[QUANTIXA-PROXY: login not
 sent`, and the Bash result carries the same note. It names the account, never a
 password. The answer does not come from the target and is not recorded.
 

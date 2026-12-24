@@ -22,7 +22,7 @@ import (
 	"github.com/Autumn-27/artex/server/perm"
 )
 
-// principalFixture is a server with two users, ARTEX and alice, on the
+// principalFixture is a server with two users, QUANTIXA and alice, on the
 // in-memory store or on PostgreSQL, and the store changes the table tests
 // need.
 type principalFixture struct {
@@ -66,7 +66,7 @@ func pgPrincipalFixture(t *testing.T) *principalFixture {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _, _ = pg.Exec(`DELETE FROM users WHERE id=$1`, alice.ID) })
-	// The startup read of the password state, which also records the ARTEX
+	// The startup read of the password state, which also records the QUANTIXA
 	// user that tokens from before session rows act for.
 	s.loadPasswordVersion()
 	f := &principalFixture{s: s, artex: artexUser(t, s), alice: alice}
@@ -209,8 +209,8 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 		{"row expired, token not", "Bearer " + signed(t, key, claimsFor(artexUsername, expiredRow, v, now, later))},
 		{"revoked", "Bearer " + revoked},
 		{"no row", "Bearer " + signed(t, key, claimsFor(artexUsername, "no-such-session", v, now, later))},
-		{"ARTEX name on alice's row", "Bearer " + signed(t, key, claimsFor(artexUsername, aliceRow, v, now, later))},
-		{"alice's name on ARTEX's row", "Bearer " + signed(t, key, claimsFor(f.alice.Username, artexRow, v, now, later))},
+		{"QUANTIXA name on alice's row", "Bearer " + signed(t, key, claimsFor(artexUsername, aliceRow, v, now, later))},
+		{"alice's name on QUANTIXA's row", "Bearer " + signed(t, key, claimsFor(f.alice.Username, artexRow, v, now, later))},
 		{"name in other letter case", "Bearer " + signed(t, key, claimsFor(strings.ToLower(artexUsername), artexRow, v, now, later))},
 		{"old password version", "Bearer " + signed(t, key, claimsFor(artexUsername, artexRow, v+1, now, later))},
 		{"no iat", "Bearer " + signed(t, key, noIat)},
@@ -227,7 +227,7 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 		user      *db.User
 		method    AuthMethod
 	}{
-		{"ARTEX", artexTok, f.artex, AuthPassword},
+		{"QUANTIXA", artexTok, f.artex, AuthPassword},
 		{"alice", aliceTok, f.alice, AuthPassword},
 		{"legacy token", legacy, f.artex, AuthLegacyToken},
 	} {
@@ -251,7 +251,7 @@ func runPrincipalTable(t *testing.T, f *principalFixture) {
 	}
 
 	// auth.legacy_tokens_refused read with the password state refuses the
-	// legacy token while ARTEX is enabled; a token with a row still works.
+	// legacy token while QUANTIXA is enabled; a token with a row still works.
 	s.sessCache.setLegacyUser(f.artex, true)
 	if w := getMe(s, "Bearer "+legacy); w.Code != 401 {
 		t.Errorf("legacy token after refusal: status %d, want 401", w.Code)
@@ -312,8 +312,8 @@ func TestPrincipalNotSetByRequest(t *testing.T) {
 		r.AddCookie(&http.Cookie{Name: "artex_token", Value: artexTok})
 		r.Header.Set("Content-Type", "application/json")
 	}
-	body := `{"id":1,"user_id":1,"username":"ARTEX","approver":"ARTEX","principal":{"UserID":1,"Username":"ARTEX"}}`
-	query := "?token=" + artexTok + "&access_token=" + artexTok + "&username=ARTEX&user_id=1"
+	body := `{"id":1,"user_id":1,"username":"QUANTIXA","approver":"QUANTIXA","principal":{"UserID":1,"Username":"QUANTIXA"}}`
+	query := "?token=" + artexTok + "&access_token=" + artexTok + "&username=QUANTIXA&user_id=1"
 
 	for _, bearer := range []string{"", aliceTok} {
 		r := httptest.NewRequest("GET", "/api/me"+query, strings.NewReader(body))
@@ -477,7 +477,7 @@ func TestRequirePermResolvesExemptPath(t *testing.T) {
 		t.Errorf("bad token: status %d, want 401", got)
 	}
 	if got := status(tok); got != 204 || p.UserID != 1 || p.Username != artexUsername {
-		t.Errorf("good token: status %d principal %+v, want 204 and ARTEX", got, p)
+		t.Errorf("good token: status %d principal %+v, want 204 and QUANTIXA", got, p)
 	}
 	s.sessCache.revokedAll()
 	store.err = errors.New("db down")

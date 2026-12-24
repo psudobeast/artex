@@ -68,7 +68,7 @@ func archivedTaskAggregates(tx *sql.Tx) ([]taskArchiveAggregate, error) {
 }
 
 // normalizeArchivedFindingStats handles severity aliases in aggregates written
-// by older ARTEX versions. The severity map carries the full per-bucket counts,
+// by older QUANTIXA versions. The severity map carries the full per-bucket counts,
 // so an archived "moderate" bucket can restore the missing Medium dashboard
 // count without changing the finding total.
 func normalizeArchivedFindingStats(item *taskArchiveAggregate) {

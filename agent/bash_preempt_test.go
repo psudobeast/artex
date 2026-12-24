@@ -126,7 +126,7 @@ func TestBashToolPreemptionUsesCancelExecPreservesPartialOutputAndDigest(t *test
 	if strings.Contains(text, "sandbox execution failed") {
 		t.Fatalf("preempted result contained misleading sandbox failure text: %s", text)
 	}
-	for _, want := range []string{"partial line 1", "partial line 2", "ARTEX proxy loop preemption", "GET", "target.test/api/loop", "last exchange_id", "change angle"} {
+	for _, want := range []string{"partial line 1", "partial line 2", "QUANTIXA proxy loop preemption", "GET", "target.test/api/loop", "last exchange_id", "change angle"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("preempted result missing %q: %s", want, text)
 		}
@@ -190,7 +190,7 @@ func TestBashToolPreemptionFallsBackCleanlyWhenCancelExecFails(t *testing.T) {
 		if strings.Contains(text, "sandbox execution failed") {
 			t.Fatalf("fallback preemption result contained misleading sandbox failure text: %s", text)
 		}
-		if !strings.Contains(text, "ARTEX proxy loop preemption") {
+		if !strings.Contains(text, "QUANTIXA proxy loop preemption") {
 			t.Fatalf("fallback preemption missing digest: %s", text)
 		}
 	case <-time.After(5 * time.Second):
@@ -313,7 +313,7 @@ func TestLocalBashConcurrentCallsStayIsolatedAndPanicUnregisters(t *testing.T) {
 	}
 	select {
 	case resB := <-resBCh:
-		if !strings.Contains(resB.Flatten(), "ARTEX proxy loop preemption") {
+		if !strings.Contains(resB.Flatten(), "QUANTIXA proxy loop preemption") {
 			t.Fatalf("worker B missing preemption digest: %s", resB.Flatten())
 		}
 	case <-time.After(5 * time.Second):

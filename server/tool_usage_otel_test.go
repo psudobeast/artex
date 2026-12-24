@@ -18,7 +18,7 @@ import (
 	"github.com/Autumn-27/artex/telemetry"
 )
 
-// captureToolSpans makes an in-memory exporter ARTEX's tracer provider for
+// captureToolSpans makes an in-memory exporter QUANTIXA's tracer provider for
 // the test and turns content capture off unless the test turns it on.
 func captureToolSpans(t *testing.T) *tracetest.InMemoryExporter {
 	t.Helper()
